@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сергей Аноприев — фитнес-тренер</title>
+<script>
+// Загрузка темы до отрисовки (чтобы не мигало)
+(function(){
+  try {
+    var urlTheme = new URLSearchParams(location.search).get('theme');
+    var saved = localStorage.getItem('anopriev_theme');
+    var theme = urlTheme || saved;
+    if (theme === 'blue') document.documentElement.setAttribute('data-theme','blue');
+  } catch(e){}
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0b0e; --bg-soft:#161216; --card:#1c161a; --card-2:#241c21;
+    --text:#f5eaf0; --muted:#a3969e; --accent:#e0245e; --accent-dim:#a61240;
+    --border:rgba(224,36,94,.2); --radius:22px;
+    --accent-rgb:224,36,94; --bg-rgb:13,11,14; --card-rgb:28,22,26;
+    --font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --display:'Unbounded','Manrope',sans-serif;
+  }
+  html[data-theme="blue"]{
+    --bg:#080b12; --bg-soft:#0d1119; --card:#121824; --card-2:#18202f;
+    --text:#eef4ff; --muted:#94a3b8; --accent:#3b7dff; --accent-dim:#1e50b8;
+    --border:rgba(59,125,255,.22);
+    --accent-rgb:59,125,255; --bg-rgb:8,11,18; --card-rgb:18,24,36;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background .3s, color .3s}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(700px 500px at 85% -5%, rgba(var(--accent-rgb),.12), transparent 60%),
+    radial-gradient(600px 500px at -10% 40%, rgba(var(--accent-rgb),.06), transparent 60%)}
+  ::selection{background:var(--accent);color:#fff}
+  
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--card-2);border-radius:10px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+  /* HEADER */
+  .header{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(var(--bg-rgb),.85);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border);transition:background .3s}
+  .header-inner{max-width:1240px;margin:0 auto;padding:0 20px;height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .logo{font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.06em;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;white-space:nowrap;flex-shrink:0}
+  .logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--accent),var(--accent-dim));display:grid;place-items:center;color:#fff;font-size:17px;box-shadow:0 0 22px rgba(var(--accent-rgb),.4);transition:background .3s}
+  .logo span{color:var(--accent);transition:color .3s}
+  .nav{display:flex;align-items:center;gap:2px}
+  .nav-link{background:none;border:none;color:var(--muted);cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;border-radius:999px;transition:.22s;white-space:nowrap}
+  .nav-link:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  .nav-link.active{color:#fff;background:var(--accent)}
+  .nav-link.trainer-only{background:rgba(var(--accent-rgb),.15);color:var(--accent)}
+  .nav-link.trainer-only.active{background:var(--accent);color:#fff}
+  
+  .header-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .burger{display:none;background:none;border:1px solid var(--border);color:var(--text);width:44px;height:44px;border-radius:12px;cursor:pointer;font-size:20px}
+  .mobile-menu{display:none;flex-direction:column;padding:10px 20px 20px;gap:4px;border-top:1px solid var(--border);max-height:80vh;overflow-y:auto}
+  .mobile-menu.open{display:flex}
+  .mobile-menu .nav-link{text-align:left;border-radius:12px;padding:14px 16px;font-size:15px}
+
+  .theme-toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--border);cursor:pointer;transition:.22s;flex-shrink:0}
+  .theme-toggle:hover{border-color:var(--accent)}
+  .tdot{width:14px;height:14px;border-radius:50%;opacity:.45;transition:.22s}
+  .tdot-r{background:#e0245e}
+  .tdot-b{background:#3b7dff}
+  html:not([data-theme="blue"]) .tdot-r{opacity:1;transform:scale(1.15);box-shadow:0 0 10px #e0245e}
+  html[data-theme="blue"] .tdot-b{opacity:1;transform:scale(1.15);box-shadow:0 0 10px #3b7dff}
+
+  .auth-area{display:flex;align-items:center;gap:10px}
+  .btn-auth{padding:10px 20px;border-radius:999px;background:transparent;border:1px solid var(--border);color:var(--text);font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:.22s}
+  .btn-auth:hover{border-color:var(--accent);color:var(--accent)}
+  .user-menu{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px}
+  .user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,var(--accent),var(--accent-dim));color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex-shrink:0}
+  .user-info{display:flex;flex-direction:column;padding-right:8px;line-height:1.2}
+  .user-name{font-size:13.5px;font-weight:800}
+  .user-role{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.05em;text-transform:uppercase}
+  .logout-btn{background:rgba(255,255,255,.05);border:none;color:var(--muted);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;display:grid;place-items:center;transition:.22s}
+  .logout-btn:hover{background:rgba(255,80,80,.15);color:#ff6b6b}
+
+  main{position:relative;z-index:1}
+  .page{display:none;padding:110px 0 80px;min-height:100vh}
+  .page.active{display:block;animation:pageIn .5s cubic-bezier(.22,1,.36,1)}
+  @keyframes pageIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  .container{max-width:1240px;margin:0 auto;padding:0 20px}
+  .section-head{margin-bottom:36px;max-width:720px}
+  .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid var(--border);border-radius:999px;padding:8px 16px;margin-bottom:20px;background:rgba(var(--accent-rgb),.08)}
+  .tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  
+  h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+  h1{font-size:clamp(32px,5vw,56px);margin-bottom:24px;overflow-wrap:break-word}
+  h2{font-size:clamp(26px,4vw,38px);margin-bottom:16px}
+  h3{font-size:20px}
+  .lead{color:var(--muted);font-size:17px;max-width:640px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:16px 30px;border-radius:999px;border:none;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;transition:.25s;text-decoration:none;white-space:nowrap}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{box-shadow:0 10px 40px rgba(var(--accent-rgb),.4);transform:translateY(-2px)}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+
+  /* HERO */
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:center;margin-bottom:96px}
+  .hero > div:first-child{min-width:0}
+  .hero h1 .name{color:var(--accent);display:inline-block}
+  .hero .lead{font-size:18px;margin-bottom:36px;max-width:560px}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:40px}
+  .hero-stats{display:flex;gap:34px;flex-wrap:wrap}
+  .stat b{display:block;font-family:var(--display);font-size:28px;color:var(--accent);line-height:1.1}
+  .stat span{font-size:13px;color:var(--muted);font-weight:600}
+  
+  .hero-visual{position:relative;display:flex;justify-content:center;min-height:400px}
+  .photo-frame{position:relative;width:100%;max-width:400px;min-height:480px;border-radius:32px;overflow:hidden;background:var(--card);border:1px solid var(--border);box-shadow:0 30px 80px -20px rgba(var(--accent-rgb),.3);display:flex;align-items:center;justify-content:center}
+  .photo-frame::before{content:'📷\A Фото тренера';white-space:pre;text-align:center;color:var(--muted);font-size:14px;font-weight:700;opacity:.4;position:absolute;z-index:0;}
+  .photo-frame img{width:100%;height:auto;max-height:600px;object-fit:contain;display:block;position:relative;z-index:1;background:var(--card)}
+  
+  .float-badge{position:absolute;background:rgba(var(--card-rgb),.95);border:1px solid var(--border);border-radius:16px;padding:12px 18px;font-size:14px;font-weight:800;backdrop-filter:blur(12px);box-shadow:0 16px 40px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px;white-space:nowrap;animation:floaty 5s ease-in-out infinite;z-index:2}
+  .float-badge small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+  .badge-a{top:14%;left:-6%;animation-delay:.3s}
+  .badge-b{bottom:12%;right:-5%;animation-delay:1.2s}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+
+  .block{margin-bottom:92px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);transition:background .3s,border-color .3s}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  
+  .section-with-photo{display:grid;grid-template-columns:1fr 320px;gap:40px;align-items:start;}
+  .section-content{min-width:0}
+  .section-photo{align-self:start;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:var(--card);box-shadow:0 20px 60px -20px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;min-height:280px;position:relative}
+  .section-photo::before{content:'📷 Фото';color:var(--muted);font-size:14px;font-weight:700;opacity:.4;position:absolute;z-index:0;}
+  .section-photo img{width:100%;height:auto;max-height:560px;object-fit:cover;display:block;position:relative;z-index:1;}
+
+  .about-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:start}
+  .about-text{padding:36px}
+  .about-text p{color:var(--muted);margin-bottom:16px;font-size:16px}
+  .about-text p:last-child{margin-bottom:0}
+  .about-text strong{color:var(--text)}
+  .about-side{display:flex;flex-direction:column;gap:16px}
+  .about-photo{position:relative;overflow:hidden;padding:0;border-radius:var(--radius);min-height:320px;display:flex;align-items:center;justify-content:center;background:var(--card)}
+  .about-photo::before{content:'📷 Фото';color:var(--muted);font-size:14px;font-weight:700;opacity:.4;position:absolute;z-index:0;}
+  .about-photo img{width:100%;height:auto;max-height:500px;object-fit:contain;display:block;transition:transform .5s;position:relative;z-index:1}
+
+  .achieve{padding:28px;transition:.3s}
+  .achieve:hover{border-color:var(--accent);transform:translateY(-4px)}
+  .achieve .num{font-family:var(--display);font-size:40px;color:var(--accent);line-height:1;margin-bottom:8px}
+  .achieve p{color:var(--muted);font-size:15px}
+  
+  .reviews-list{display:flex;flex-direction:column;gap:16px}
+  .review{padding:28px;display:flex;flex-direction:column;gap:16px;transition:.3s}
+  .review:hover{border-color:var(--accent);transform:translateY(-4px)}
+  .stars{color:var(--accent);letter-spacing:3px;font-size:16px}
+  .review p{color:var(--muted);font-size:15px;font-style:italic}
+  .review-author{display:flex;align-items:center;gap:12px;margin-top:auto}
+  .avatar{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:linear-gradient(145deg,var(--accent),var(--accent-dim));color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px}
+  .review-author b{display:block;font-size:14px}
+  .review-author span{font-size:13px;color:var(--muted)}
+
+  .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
+  .pricing-card{padding:34px 28px;display:flex;flex-direction:column;position:relative;transition:.3s}
+  .pricing-card:hover{border-color:var(--accent);transform:translateY(-5px);box-shadow:0 20px 50px -20px rgba(var(--accent-rgb),.3)}
+  .pricing-card.highlight{border-color:var(--accent);background:linear-gradient(180deg, var(--card) 0%, rgba(var(--accent-rgb),.05) 100%)}
+  .pricing-title{font-size:20px;margin-bottom:8px}
+  .pricing-desc{font-size:14px;color:var(--muted);margin-bottom:20px;flex:1}
+  .pricing-price{font-family:var(--display);font-size:32px;color:var(--accent);margin-bottom:20px}
+  .pricing-features{list-style:none;margin-bottom:28px;font-size:14.5px;color:var(--muted)}
+  .pricing-features li{margin-bottom:10px;display:flex;gap:8px}
+  .pricing-features li::before{content:'✓';color:var(--accent);font-weight:bold}
+
+  .progress-layout{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+  .progress-form{padding:24px}
+  .progress-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}
+  .progress-table th{text-align:left;padding:12px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+  .progress-table td{padding:14px 12px;border-bottom:1px solid rgba(255,255,255,.05)}
+  .progress-table tr:last-child td{border-bottom:none}
+
+  .gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+  .transform-card{overflow:hidden;display:flex;flex-direction:column}
+  .transform-photos{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--bg);position:relative}
+  .transform-photos img{width:100%;height:300px;object-fit:cover;display:block}
+  .transform-label{position:absolute;top:10px;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+  .label-before{left:10px;color:#fff}
+  .label-after{right:10px;color:var(--accent);border:1px solid var(--accent)}
+  .transform-info{padding:24px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .transform-info h4{font-size:18px;font-family:var(--display)}
+  .transform-info p{font-size:14px;color:var(--muted);font-style:italic}
+
+  .articles{display:flex;flex-direction:column;gap:14px}
+  .articles .article{padding:0;cursor:default;transition:.3s;overflow:hidden}
+  .articles .article:hover{border-color:rgba(var(--accent-rgb),.4)}
+  .articles .article.open{border-color:var(--accent);background:var(--card-2)}
+  .article-cover{width:100%;height:240px;overflow:hidden;background:var(--bg);border-bottom:1px solid var(--border)}
+  .article-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+  .article-head{padding:22px 26px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px}
+  .article-head-main{flex:1;min-width:0}
+  .article-meta{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .article h3{font-size:19px}
+  .article-head-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .article-toggle{flex-shrink:0;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:20px;color:var(--accent);transition:.3s;line-height:1}
+  .articles .article.open .article-toggle{transform:rotate(45deg);background:var(--accent);color:#fff;border-color:var(--accent)}
+  .article-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1)}
+  .articles .article.open .article-body{grid-template-rows:1fr}
+  .article-body-inner{overflow:hidden;min-height:0}
+  .article-content{padding:22px 26px}
+  .article-content p{color:var(--muted);font-size:15px;padding-top:12px}
+  .article-content p:first-child{padding-top:0}
+  .article-content strong{color:var(--text)}
+  
+  .like-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:.22s}
+  .like-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .like-btn.liked{background:rgba(var(--accent-rgb),.1);border-color:var(--accent);color:var(--accent)}
+  .like-btn.liked .heart{transform:scale(1.15)}
+
+  .comments-block{border-top:1px solid var(--border);padding:20px 26px 24px;background:rgba(0,0,0,.2)}
+  .comments-title{font-size:14px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .comments-count{background:rgba(var(--accent-rgb),.15);color:var(--accent);padding:2px 10px;border-radius:999px;font-size:12px}
+  .comments-list{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+  .comments-empty,.comments-loading{font-size:14px;color:var(--muted);padding:10px 0}
+  .comment{display:flex;gap:10px}
+  .comment-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--card-2);color:var(--muted);border:1px solid var(--border)}
+  .comment-avatar.trainer{background:linear-gradient(145deg,var(--accent),var(--accent-dim));color:#fff;border-color:var(--accent)}
+  .comment-body{flex:1;min-width:0}
+  .comment-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+  .comment-date{font-size:11.5px;color:var(--muted);margin-left:auto}
+  .comment-body p{font-size:14px;color:var(--muted);line-height:1.55;word-break:break-word}
+  .role-badge{background:var(--accent);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.05em;text-transform:uppercase}
+  .comment-form{display:flex;gap:8px}
+  .comment-input{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:14px;padding:12px 16px;border-radius:12px;outline:none;transition:.22s}
+  .comment-input:focus{border-color:var(--accent)}
+  .btn-send{background:var(--accent);color:#fff;border:none;width:44px;height:44px;border-radius:12px;font-size:18px;cursor:pointer;flex-shrink:0;transition:.22s;font-weight:800}
+  .btn-send:hover{transform:scale(1.06)}
+
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+  .filter{background:transparent;border:1px solid var(--border);color:var(--muted);padding:10px 20px;border-radius:999px;cursor:pointer;font-family:inherit;font-weight:700;font-size:14px;transition:.22s}
+  .filter:hover{color:var(--text);border-color:rgba(var(--accent-rgb),.4)}
+  .filter.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .exercises-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .exercise-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:.3s;display:flex;flex-direction:column;animation:cardIn .4s ease both}
+  @keyframes cardIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  .exercise-card:hover{border-color:var(--accent);transform:translateY(-5px);box-shadow:0 20px 50px -20px rgba(var(--accent-rgb),.25)}
+  .exercise-visual{background:radial-gradient(circle at 50% 45%, rgba(var(--accent-rgb),.14), transparent 68%);padding:20px;display:flex;justify-content:center;border-bottom:1px solid var(--border)}
+  .exercise-anim{width:100%; height:180px; object-fit:contain}
+  .exercise-info{padding:20px 24px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .exercise-group{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:rgba(var(--accent-rgb),.08);border:1px solid var(--border);padding:4px 10px;border-radius:999px}
+  .exercise-info p{color:var(--muted);font-size:14px;flex:1}
+  .exercise-sets{display:flex;gap:16px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.08);font-size:13px;color:var(--muted)}
+  .exercise-sets b{color:var(--text)}
+
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .calc-form{padding:32px;display:flex;flex-direction:column;gap:18px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px;color:var(--muted)}
+  .field input[type=number],.field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=password],.field input[type=url],.field input[type=file],.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:15px;padding:14px 16px;border-radius:14px;outline:none;transition:.22s}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.15)}
+  .field textarea{resize:vertical;min-height:100px}
+  .segmented{display:flex;gap:8px}
+  .segmented label{flex:1;cursor:pointer}
+  .segmented input{position:absolute;opacity:0;pointer-events:none}
+  .segmented span{display:block;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--border);font-weight:700;font-size:14px;color:var(--muted);transition:.22s}
+  .segmented input:checked + span{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .calc-result{padding:32px;min-height:220px;display:flex;flex-direction:column}
+  .result-empty{color:var(--muted);font-size:15px;text-align:center;margin:auto;max-width:280px}
+  .result-empty .big{font-size:44px;display:block;margin-bottom:14px;opacity:.5}
+  .result-kcal{text-align:center;padding-bottom:24px;border-bottom:1px dashed rgba(255,255,255,.1);margin-bottom:24px}
+  .result-kcal b{font-family:var(--display);font-size:46px;color:var(--accent);line-height:1;display:block}
+  .result-kcal span{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .macro{margin-bottom:16px}
+  .macro-head{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:7px}
+  .macro-head span:last-child{color:var(--accent)}
+  .macro-bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+  .macro-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent-dim),var(--accent));transition:width .8s cubic-bezier(.22,1,.36,1)}
+  .result-tip{background:rgba(var(--accent-rgb),.06);border:1px solid var(--border);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--muted);margin-top:auto}
+  .result-tip b{color:var(--accent)}
+
+  .contacts-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;align-items:start}
+  .contact-card{padding:32px;display:flex;flex-direction:column;gap:20px}
+  .contact-item{display:flex;gap:16px;align-items:center}
+  .mini-icon{width:44px;height:44px;border-radius:14px;flex-shrink:0;background:rgba(var(--accent-rgb),.1);border:1px solid var(--border);display:grid;place-items:center;font-size:20px}
+  .contact-item b{display:block;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+  .contact-item a,.contact-item span{color:var(--text);text-decoration:none;font-weight:600;font-size:15px}
+  .contact-item a:hover{color:var(--accent)}
+  .socials{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .social-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card-2);border:1px solid var(--border);color:var(--muted);transition:.25s;text-decoration:none}
+  .social-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:translateY(-3px)}
+  .social-btn svg{width:20px;height:20px;fill:currentColor}
+  
+  .form-error{display:none;background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.4);color:#ff8b8b;border-radius:12px;padding:12px 16px;font-size:13.5px;font-weight:600}
+  .form-error.show{display:block}
+  .form-success{display:none;background:rgba(var(--accent-rgb),.1);border:1px solid var(--accent);color:var(--accent);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700}
+  .form-success.show{display:block}
+  
+  .empty-state{padding:40px 20px;text-align:center;color:var(--muted);font-size:15px;border:1px dashed var(--border);border-radius:16px}
+
+  .dashboard-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:28px}
+  .bookings-list{display:flex;flex-direction:column;gap:12px}
+  .booking{padding:20px 22px;display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap;transition:.22s}
+  .booking:hover{border-color:rgba(var(--accent-rgb),.4)}
+  .booking-main{flex:1;min-width:240px}
+  .booking-head{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  .booking-head b{font-size:16px}
+  .status{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;letter-spacing:.05em;text-transform:uppercase}
+  .status-new{background:rgba(var(--accent-rgb),.15);color:var(--accent);border:1px solid var(--accent)}
+  .status-called{background:rgba(120,180,255,.15);color:#78b4ff;border:1px solid rgba(120,180,255,.4)}
+  .status-done{background:rgba(120,220,140,.15);color:#78dc8c;border:1px solid rgba(120,220,140,.4)}
+  .status-cancelled{background:rgba(255,120,120,.15);color:#ff8b8b;border:1px solid rgba(255,120,120,.4)}
+  .booking-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-bottom:8px}
+  .booking-msg{background:rgba(0,0,0,.25);padding:10px 14px;border-radius:10px;font-size:13.5px;color:var(--muted);font-style:italic}
+  .booking-actions{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+  .btn-call,.btn-status,.btn-delete-b{padding:10px 16px;border-radius:12px;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text);text-decoration:none;transition:.22s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn-call{background:rgba(var(--accent-rgb),.1);color:var(--accent)}
+  .btn-call:hover{background:var(--accent);color:#fff}
+  .btn-status:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-delete-b{width:40px;justify-content:center;padding:10px;color:var(--muted)}
+  .btn-delete-b:hover{border-color:#ff6b6b;color:#ff6b6b}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:24px;width:100%;max-width:440px;padding:32px;position:relative;animation:modalIn .3s cubic-bezier(.22,1,.36,1);max-height:90vh;overflow-y:auto}
+  .modal.modal-lg{max-width:640px}
+  @keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(20px)}to{opacity:1;transform:none}}
+  .modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.05);border:none;color:var(--muted);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;display:grid;place-items:center;transition:.22s}
+  .modal-close:hover{background:rgba(255,80,80,.15);color:#ff6b6b}
+  .modal h2{font-size:24px;margin-bottom:6px}
+  .modal .modal-sub{font-size:14px;color:var(--muted);margin-bottom:22px}
+  .auth-tabs{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:14px;margin-bottom:22px}
+  .auth-tab{flex:1;padding:12px;background:none;border:none;color:var(--muted);font-family:inherit;font-weight:800;font-size:14px;border-radius:10px;cursor:pointer;transition:.22s}
+  .auth-tab.active{background:var(--accent);color:#fff}
+  .auth-form{display:none;flex-direction:column;gap:16px}
+  .auth-form.active{display:flex}
+  .modal-form{display:flex;flex-direction:column;gap:16px}
+
+  .footer{border-top:1px solid var(--border);padding:44px 0 34px;margin-top:40px;position:relative;z-index:1}
+  .footer-inner{max-width:1240px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .footer-copy{color:var(--muted);font-size:13.5px}
+  .footer-copy a{color:var(--accent);text-decoration:none;cursor:pointer}
+
+  @media (max-width:1100px){
+    .nav{display:none}
+    .burger{display:grid;place-items:center}
+    .user-info{display:none}
+  }
+  @media (max-width:1024px){
+    .hero{grid-template-columns:1fr;gap:40px;text-align:center}
+    .hero .lead{margin:0 auto 36px}
+    .hero-actions{justify-content:center}
+    .hero-stats{justify-content:center}
+    .hero-visual{order:-1}
+    .about-grid{grid-template-columns:1fr}
+    .grid-3{grid-template-columns:repeat(2,1fr)}
+    .pricing-grid{grid-template-columns:1fr;max-width:500px;margin:0 auto}
+    .gallery-grid{grid-template-columns:1fr}
+    .progress-layout{grid-template-columns:1fr}
+    .calc-grid{grid-template-columns:1fr}
+    .contacts-grid{grid-template-columns:1fr}
+    .exercises-grid{grid-template-columns:repeat(2,1fr)}
+    .section-with-photo{grid-template-columns:1fr}
+    .section-photo{max-width:420px;margin:24px auto 0;width:100%}
+  }
+  @media (max-width:820px){
+    .header-inner{height:66px}
+    .page{padding-top:100px}
+    .grid-3,.dashboard-stats{grid-template-columns:1fr}
+    .exercises-grid{grid-template-columns:1fr}
+    .row-2{grid-template-columns:1fr}
+    .float-badge{font-size:12px;padding:10px 14px}
+    .badge-a{left:-2%}
+    .badge-b{right:-2%}
+    .about-text{padding:24px}
+    .article-cover{height:180px}
+    .article-head{padding:20px}
+    .article-content{padding:20px}
+    .comments-block{padding:16px 20px}
+    .footer-inner{flex-direction:column;text-align:center}
+    .btn-auth{padding:8px 16px;font-size:13px}
+    .transform-photos{grid-template-columns:1fr;gap:1px}
+    .transform-photos img{height:250px}
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo" onclick="goTo('home')">
+      <div class="logo-mark">▲</div>
+      ANOPRIEV<span>FIT</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-link" data-page="articles">Статьи</button>
+      <button class="nav-link" data-page="calculator">Рассчёт калорий</button>
+      <button class="nav-link" data-page="exercises">Упражнения</button>
+      <button class="nav-link" data-page="gallery">До/После</button>
+      <button class="nav-link client-only" data-page="my-workouts" style="display:none">Мои тренировки</button>
+      <button class="nav-link" data-page="progress">Дневник прогресса</button>
+      <button class="nav-link" data-page="pricing">Прайс</button>
+      <button class="nav-link" data-page="contacts">Контакты</button>
+      <button class="nav-link trainer-only" data-page="dashboard" style="display:none">📋 Заявки</button>
+    </nav>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeToggle" title="Сменить цветовую тему">
+        <span class="tdot tdot-r"></span>
+        <span class="tdot tdot-b"></span>
+      </button>
+      <div class="auth-area">
+        <button class="btn-auth" id="authBtn">Войти</button>
+        <div class="user-menu" id="userMenu" style="display:none">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-info">
+            <span class="user-name" id="userName">Сергей</span>
+            <span class="user-role" id="userRole">Тренер</span>
+          </div>
+          <button class="logout-btn" id="logoutBtn" title="Выйти">⎋</button>
+        </div>
+      </div>
+      <button class="burger" id="burger" aria-label="Меню">☰</button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+     <button class="nav-link" data-page="articles">Статьи</button>
+     <button class="nav-link" data-page="calculator">Рассчёт калорий</button>
+     <button class="nav-link" data-page="exercises">Упражнения</button>
+    <button class="nav-link" data-page="gallery">До/После</button>
+    <button class="nav-link" data-page="pricing">Прайс</button>
+    <button class="nav-link client-only" data-page="my-workouts" style="display:none">Мои тренировки</button>
+    <button class="nav-link" data-page="progress">Дневник прогресса</button>
+    <button class="nav-link" data-page="contacts">Контакты</button>
+    <button class="nav-link trainer-only" data-page="dashboard" style="display:none">📋 Заявки (тренер)</button>
+  </div>
+</header>
+
+<main>
+<!-- ГЛАВНАЯ -->
+<section class="page active" id="page-home">
+  <div class="container">
+    <div class="hero">
+      <div>
+        <span class="tag">Сертифицированный фитнес-тренер</span>
+        <h1>Меня зовут <span class="name">Сергей Аноприев</span>,<br> я&nbsp;являюсь фитнес-тренером<br> и&nbsp;приглашаю вас на&nbsp;занятия</h1>
+        <p class="lead">Двигаться без боли и травм, укреплять тело с удовольствием и достигать целей без выгорания. Индивидуальный подход для новичков и опытных атлетов.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-page="contacts">Записаться на тренировку →</button>
+          <button class="btn btn-ghost" data-page="pricing">Узнать цены</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><b>7 лет</b><span>тренерского опыта</span></div>
+          <div class="stat"><b>300+</b><span>довольных клиентов</span></div>
+          <div class="stat"><b>1200+</b><span>тренировок</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="photo-frame">
+          <img src="photos/IMG_5326.JPG" alt="Сергей Аноприев" onerror="this.style.display='none'">
+        </div>
+        <div class="float-badge badge-a">🏆 <div>300+ клиентов<small>довольных результатом</small></div></div>
+        <div class="float-badge badge-b">⭐ <div>5.0 / 5<small>средняя оценка</small></div></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="section-head"><span class="tag">О тренере</span><h2>Немного обо мне</h2></div>
+      <div class="about-grid">
+        <div class="card about-text">
+          <p>Привет! Я <strong>Сергей Аноприев</strong> — сертифицированный персональный тренер и специалист по функциональному тренингу. Более 7 лет помогаю людям менять тело и привычки без насилия над собой.</p>
+          <p>Работаю с новичками, которые боятся «не справиться», и с опытными атлетами, которым нужен выход на новый уровень. Моя философия проста: <strong>тренировка должна быть в радость, а прогресс — системным.</strong></p>
+        </div>
+        <div class="about-side">
+          <div class="card about-photo"><img src="photos/IMG_5427.JPG" alt="Сергей" onerror="this.style.display='none'"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="section-with-photo">
+        <div class="section-content">
+          <div class="section-head"><span class="tag">Достижения</span><h2>Цифры, которыми я горжусь</h2></div>
+          <div class="grid-3">
+            <div class="card achieve"><div class="num">7</div><p>лет практики персональных и групповых тренировок</p></div>
+            <div class="card achieve"><div class="num">300+</div><p>клиентов, которые изменили тело и образ жизни</p></div>
+            <div class="card achieve"><div class="num">15</div><p>профессиональных сертификатов и курсов</p></div>
+          </div>
+        </div>
+        <aside class="section-photo"><img src="photos/IMG_5469.JPG" alt="Сергей" onerror="this.parentElement.classList.add('empty');this.remove()"></aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ПРАЙС -->
+<section class="page" id="page-pricing">
+  <div class="container">
+    <div class="section-head"><span class="tag">Услуги и стоимость</span><h2>Выберите формат работы</h2></div>
+    <div class="pricing-grid">
+      <div class="card pricing-card">
+        <h3 class="pricing-title">Подбор питания</h3>
+        <p class="pricing-desc">Составлю индивидуальный план питания под ваши вкусы, график и цель.</p>
+        <div class="pricing-price">3 500 ₽</div>
+        <ul class="pricing-features"><li>Анализ текущего рациона</li><li>Расчет калорий и БЖУ</li><li>Поддержка 2 недели</li></ul>
+        <button class="btn btn-ghost" data-page="contacts">Выбрать →</button>
+      </div>
+      <div class="card pricing-card highlight">
+        <h3 class="pricing-title">Персональная тренировка</h3>
+        <p class="pricing-desc">Индивидуальные занятия с мастером в Санкт-Петербурге.</p>
+        <div class="pricing-price">2 500 ₽ <span style="font-size:14px;color:var(--muted);font-family:var(--font)">/ занятие</span></div>
+        <ul class="pricing-features"><li>Оценка физического состояния</li><li>Составление программы</li><li>Контроль техники 100%</li></ul>
+        <button class="btn btn-primary" data-page="contacts">Записаться →</button>
+      </div>
+      <div class="card pricing-card">
+        <h3 class="pricing-title">Онлайн-наставничество</h3>
+        <p class="pricing-desc">Полное сопровождение из любой точки мира.</p>
+        <div class="pricing-price">8 000 ₽ <span style="font-size:14px;color:var(--muted);font-family:var(--font)">/ месяц</span></div>
+        <ul class="pricing-features"><li>Индивидуальный план тренировок</li><li>Разбор видео техники</li><li>Связь 24/7</li></ul>
+        <button class="btn btn-ghost" data-page="contacts">Выбрать →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ГАЛЕРЕЯ ДО/ПОСЛЕ -->
+<section class="page" id="page-gallery">
+  <div class="container">
+    <div class="section-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;max-width:none">
+      <div><span class="tag">Результаты</span><h2>Галерея «До / После»</h2></div>
+      <button class="btn btn-primary" id="addTransformBtn" style="display:none">+ Добавить результат</button>
+    </div>
+    <div class="gallery-grid" id="galleryList"><div class="empty-state">Загрузка…</div></div>
+  </div>
+</section>
+
+<!-- УПРАЖНЕНИЯ -->
+<section class="page" id="page-exercises">
+  <div class="container">
+    <div class="section-head"><span class="tag">Библиотека</span><h2>Анимированные упражнения</h2></div>
+    <div class="filters" id="exFilters">
+      <button class="filter active" data-filter="all">Все</button>
+      <button class="filter" data-filter="legs">Ноги</button>
+      <button class="filter" data-filter="chest">Грудь</button>
+      <button class="filter" data-filter="back">Спина</button>
+      <button class="filter" data-filter="shoulders">Плечи</button>
+      <button class="filter" data-filter="arms">Руки</button>
+      <button class="filter" data-filter="core">Пресс</button>
+      <button class="filter" data-filter="cardio">Кардио</button>
+    </div>
+    <div class="exercises-grid" id="exercisesGrid">
+      <!-- Карточки сгенерируются через JS -->
+    </div>
+  </div>
+</section>
+
+<!-- КАЛЬКУЛЯТОР -->
+<section class="page" id="page-calculator">
+  <div class="container">
+    <div class="section-head"><span class="tag">Калькулятор</span><h2>Расчет калорий и БЖУ</h2></div>
+    <div class="calc-grid">
+      <form class="card calc-form" id="calcForm">
+        <div class="field"><label>Пол</label>
+          <div class="segmented"><label><input type="radio" name="sex" value="m" checked><span>Мужской</span></label><label><input type="radio" name="sex" value="f"><span>Женский</span></label></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="age">Возраст</label><input type="number" id="age" value="30" min="14" max="90" required></div>
+          <div class="field"><label for="weight">Вес (кг)</label><input type="number" id="weight" value="75" min="35" max="250" required></div>
+        </div>
+        <div class="field"><label for="height">Рост (см)</label><input type="number" id="height" value="178" min="120" max="230" required></div>
+        <div class="field"><label for="activity">Активность</label>
+          <select id="activity"><option value="1.2">Минимальная</option><option value="1.375">Низкая</option><option value="1.55" selected>Средняя</option><option value="1.725">Высокая</option><option value="1.9">Очень высокая</option></select>
+        </div>
+        <div class="field"><label for="goal">Цель</label>
+          <select id="goal"><option value="lose">Похудение</option><option value="keep" selected>Поддержание</option><option value="gain">Набор массы</option></select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Рассчитать →</button>
+      </form>
+      <div class="card calc-result" id="calcResult">
+        <div class="result-empty"><span class="big">📊</span>Заполните анкету слева</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ДНЕВНИК ПРОГРЕССА -->
+<section class="page" id="page-progress">
+  <div class="container">
+    <div class="section-head"><span class="tag">Личный кабинет</span><h2>Дневник прогресса</h2></div>
+    <div id="progressAuthNote" class="empty-state" style="margin-bottom:24px">Пожалуйста, <a onclick="openAuth('login')" style="color:var(--accent);cursor:pointer;font-weight:bold">войдите</a>, чтобы вести дневник.</div>
+    <div class="progress-layout" id="progressLayout" style="display:none">
+      <div class="card progress-form">
+        <h3 style="margin-bottom:16px">Добавить замеры</h3>
+        <form id="addProgressForm" style="display:flex;flex-direction:column;gap:14px">
+          <div class="field" id="trainerSelectWrap" style="display:none"><label>Выберите клиента</label><select id="pTargetUser"></select></div>
+          <div class="row-2">
+            <div class="field"><label>Вес (кг)</label><input type="number" id="pWeight" step="0.1" placeholder="75.5"></div>
+            <div class="field"><label>Грудь (см)</label><input type="number" id="pChest" step="0.1" placeholder="100"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Талия (см)</label><input type="number" id="pWaist" step="0.1" placeholder="80"></div>
+            <div class="field"><label>Бедра (см)</label><input type="number" id="pHips" step="0.1" placeholder="95"></div>
+          </div>
+          <div class="field"><label>Заметки</label><textarea id="pNotes" placeholder="Самочувствие..."></textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Сохранить</button>
+        </form>
+      </div>
+      <div class="card" style="padding:24px;overflow-x:auto">
+        <h3 style="margin-bottom:16px">История</h3>
+        <table class="progress-table" id="progressTable">
+          <thead><tr><th>Дата</th><th>Клиент</th><th>Вес</th><th>Грудь</th><th>Талия</th><th>Бедра</th><th>Заметки</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- МОИ ТРЕНИРОВКИ -->
+<section class="page" id="page-my-workouts">
+  <div class="container">
+    <div class="section-head"><span class="tag">Личный кабинет</span><h2>Мои тренировки</h2><p class="lead">История ваших записей и статус заявок.</p></div>
+    <div class="filters" id="myBookingsFilters" style="margin-bottom:24px">
+      <button class="filter active" data-mfilter="all">Все</button>
+      <button class="filter" data-mfilter="upcoming">Предстоящие</button>
+      <button class="filter" data-mfilter="done">Завершенные</button>
+      <button class="filter" data-mfilter="cancelled">Отмененные</button>
+    </div>
+    <div id="myBookingsList" class="bookings-list"></div>
+  </div>
+</section>
+
+<!-- СТАТЬИ -->
+<section class="page" id="page-articles">
+  <div class="container">
+    <div class="section-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;max-width:none">
+      <div><span class="tag">Блог</span><h2>Мой блог о фитнесе</h2></div>
+      <button class="btn btn-primary" id="createPostBtn" style="display:none">+ Новая статья</button>
+    </div>
+    <div class="articles" id="articlesList"><div class="empty-state">Загрузка…</div></div>
+  </div>
+</section>
+
+<!-- КОНТАКТЫ -->
+<section class="page" id="page-contacts">
+  <div class="container">
+    <div class="section-head"><span class="tag">Связь</span><h2>Записаться на тренировку</h2></div>
+    <div class="contacts-grid">
+      <div class="card contact-card">
+        <div class="contact-item"><div class="mini-icon">📍</div><div><b>Зал</b><span>Санкт-Петербург, ул. Спортивная, 12</span></div></div>
+        <div class="contact-item"><div class="mini-icon">🕒</div><div><b>Часы работы</b><span>Пн–Сб: 8:00–21:00</span></div></div>
+        <div class="contact-item"><div class="mini-icon">📞</div><div><b>Телефон</b><a href="tel:+79991234567">+7 (999) 123-45-67</a></div></div>
+        <div class="socials">
+          <a class="social-btn" href="https://t.me/paadmex" target="_blank"><svg viewBox="0 0 24 24"><path d="M9.04 15.94l-.38 5.34c.54 0 .78-.23 1.06-.51l2.55-2.45 5.29 3.87c.97.54 1.66.26 1.93-.9l3.5-16.4c.32-1.45-.53-2.02-1.48-1.66L1.6 9.9C.2 10.46.22 11.26 1.36 11.62l4.36 1.36 10.1-6.37c.48-.32.91-.14.55.18L9.04 15.94z"/></svg></a>
+          <a class="social-btn" href="https://instagram.com/anopriev.fit" target="_blank"><svg viewBox="0 0 24 24"><path d="M12 2.2c2.7 0 3 0 4 .1 1 0 1.6.2 2 .4.5.2.9.5 1.3.9.4.4.7.8.9 1.3.2.4.3 1 .4 2 0 1 .1 1.3.1 4s0 3-.1 4c0 1-.2 1.6-.4 2-.2.5-.5.9-.9 1.3-.4.4-.8.7-1.3.9-.4.2-1 .3-2 .4-1 0-1.3.1-4 .1s-3 0-4-.1c-1 0-1.6-.2-2-.4-.5-.2-.9-.5-1.3-.9-.4-.4-.7-.8-.9-1.3-.2-.4-.3-1-.4-2 0-1-.1-1.3-.1-4s0-3 .1-4c0-1 .2-1.6.4-2 .2-.5.5-.9.9-1.3.4-.4.8-.7 1.3-.9.4-.2 1-.3 2-.4 1 0 1.3-.1 4-.1zm0 1.8c-2.7 0-3 0-4 .1-.9 0-1.4.2-1.7.3-.4.2-.7.4-1 .7-.3.3-.5.6-.7 1-.1.3-.3.8-.3 1.7-.1 1-.1 1.3-.1 4s0 3 .1 4c0 .9.2 1.4.3 1.7.2.4.4.7.7 1 .3.3.6.5 1 .7.3.1.8.3 1.7.3 1 .1 1.3.1 4 .1s3 0 4-.1c.9 0 1.4-.2 1.7-.3.4-.2.7-.4 1-.7.3-.3.5-.6.7-1 .1-.3.3-.8.3-1.7.1-1 .1-1.3.1-4s0-3-.1-4c0-.9-.2-1.4-.3-1.7-.2-.4-.4-.7-.7-1-.3-.3-.6-.5-1-.7-.3-.1-.8-.3-1.7-.3-1-.1-1.3-.1-4-.1zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 8.1a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm6.2-8.3a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0z"/></svg></a>
+          <a class="social-btn" href="https://youtube.com/@paadmexfitness-t8s" target="_blank"><svg viewBox="0 0 24 24"><path d="M23 7.2s-.2-1.6-.9-2.3c-.8-.9-1.8-.9-2.2-1C16.8 3.6 12 3.6 12 3.6s-4.8 0-7.9.3c-.4 0-1.4.1-2.2 1-.7.7-.9 2.3-.9 2.3S.8 9.1.8 11v1.8c0 1.9.2 3.8.2 3.8s.2 1.6.9 2.3c.8.9 1.9.9 2.4 1 1.7.2 7.7.3 7.7.3s4.8 0 7.9-.3c.4 0 1.4-.1 2.2-1 .7-.7.9-2.3.9-2.3s.2-1.9.2-3.8V11c0-1.9-.2-3.8-.2-3.8zM9.7 14.9V8.4l6.2 3.3-6.2 3.2z"/></svg></a>
+        </div>
+      </div>
+      <form class="card calc-form" id="bookingForm">
+        <div class="form-success" id="bookingSuccess">✅ Заявка отправлена!</div>
+        <div class="form-error" id="bookingError"></div>
+        <div class="row-2">
+          <div class="field"><label>Ваше имя *</label><input type="text" id="cName" required></div>
+          <div class="field"><label>Телефон *</label><input type="tel" id="cPhone" required></div>
+        </div>
+        <div class="field"><label>Email</label><input type="email" id="cEmail"></div>
+        <div class="field"><label>Цель</label>
+          <select id="cGoal" onchange="updatePrice()">
+            <option value="Персональная тренировка (СПб)" data-price="2500 ₽">Персональная тренировка (СПб) — 2500 ₽</option>
+            <option value="Онлайн-наставничество" data-price="8000 ₽">Онлайн-наставничество — 8000 ₽/мес</option>
+            <option value="Подбор питания" data-price="3500 ₽">Подбор питания — 3500 ₽</option>
+            <option value="Другой вопрос" data-price="По договоренности">Другой вопрос</option>
+          </select>
+        </div>
+        <input type="hidden" id="cPrice" value="2500 ₽">
+        <div class="field"><label>Время для звонка</label><input type="text" id="cTime"></div>
+        <div class="field"><label>Комментарий</label><textarea id="cMessage"></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Отправить →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ПАНЕЛЬ ТРЕНЕРА -->
+<section class="page" id="page-dashboard">
+  <div class="container">
+    <div class="section-head"><span class="tag">Только для тренера</span><h2>Заявки на тренировки</h2></div>
+    <div class="dashboard-stats">
+      <div class="card achieve"><div class="num" id="statTotal">0</div><p>всего заявок</p></div>
+      <div class="card achieve"><div class="num" id="statNew">0</div><p>новых</p></div>
+      <div class="card achieve"><div class="num" id="statToday">0</div><p>за сегодня</p></div>
+    </div>
+    <div class="filters" id="bFilters" style="margin-bottom:20px">
+      <button class="filter active" data-bfilter="all">Все</button>
+      <button class="filter" data-bfilter="new">Новые</button>
+      <button class="filter" data-bfilter="called">Перезвонил</button>
+      <button class="filter" data-bfilter="done">Завершено</button>
+    </div>
+    <div id="bookingsList" class="bookings-list"><div class="empty-state">Загрузка…</div></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="logo" onclick="goTo('home')">
+      <div class="logo-mark">▲</div>ANOPRIEV<span>FIT</span>
+    </div>
+    <div class="socials">
+      <a class="social-btn" href="https://t.me/paadmex" target="_blank"><svg viewBox="0 0 24 24"><path d="M9.04 15.94l-.38 5.34c.54 0 .78-.23 1.06-.51l2.55-2.45 5.29 3.87c.97.54 1.66.26 1.93-.9l3.5-16.4c.32-1.45-.53-2.02-1.48-1.66L1.6 9.9C.2 10.46.22 11.26 1.36 11.62l4.36 1.36 10.1-6.37c.48-.32.91-.14.55.18L9.04 15.94z"/></svg></a>
+      <a class="social-btn" href="https://instagram.com/anopriev.fit" target="_blank"><svg viewBox="0 0 24 24"><path d="M12 2.2c2.7 0 3 0 4 .1 1 0 1.6.2 2 .4.5.2.9.5 1.3.9.4.4.7.8.9 1.3.2.4.3 1 .4 2 0 1 .1 1.3.1 4s0 3-.1 4c0 1-.2 1.6-.4 2-.2.5-.5.9-.9 1.3-.4.4-.8.7-1.3.9-.4.2-1 .3-2 .4-1 0-1.3.1-4 .1s-3 0-4-.1c-1 0-1.6-.2-2-.4-.5-.2-.9-.5-1.3-.9-.4-.4-.7-.8-.9-1.3-.2-.4-.3-1-.4-2 0-1-.1-1.3-.1-4s0-3 .1-4c0-1 .2-1.6.4-2 .2-.5.5-.9.9-1.3.4-.4.8-.7 1.3-.9.4-.2 1-.3 2-.4 1 0 1.3-.1 4-.1zm0 1.8c-2.7 0-3 0-4 .1-.9 0-1.4.2-1.7.3-.4.2-.7.4-1 .7-.3.3-.5.6-.7 1-.1.3-.3.8-.3 1.7-.1 1-.1 1.3-.1 4s0 3 .1 4c0 .9.2 1.4.3 1.7.2.4.4.7.7 1 .3.3.6.5 1 .7.3.1.8.3 1.7.3 1 .1 1.3.1 4 .1s3 0 4-.1c.9 0 1.4-.2 1.7-.3.4-.2.7-.4 1-.7.3-.3.5-.6.7-1 .1-.3.3-.8.3-1.7.1-1 .1-1.3.1-4s0-3-.1-4c0-.9-.2-1.4-.3-1.7-.2-.4-.4-.7-.7-1-.3-.3-.6-.5-1-.7-.3-.1-.8-.3-1.7-.3-1-.1-1.3-.1-4-.1zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 8.1a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm6.2-8.3a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0z"/></svg></a>
+      <a class="social-btn" href="https://youtube.com/@paadmexfitness-t8s" target="_blank"><svg viewBox="0 0 24 24"><path d="M23 7.2s-.2-1.6-.9-2.3c-.8-.9-1.8-.9-2.2-1C16.8 3.6 12 3.6 12 3.6s-4.8 0-7.9.3c-.4 0-1.4.1-2.2 1-.7.7-.9 2.3-.9 2.3S.8 9.1.8 11v1.8c0 1.9.2 3.8.2 3.8s.2 1.6.9 2.3c.8.9 1.9.9 2.4 1 1.7.2 7.7.3 7.7.3s4.8 0 7.9-.3c.4 0 1.4-.1 2.2-1 .7-.7.9-2.3.9-2.3s.2-1.9.2-3.8V11c0-1.9-.2-3.8-.2-3.8zM9.7 14.9V8.4l6.2 3.3-6.2 3.2z"/></svg></a>
+    </div>
+    <div class="footer-copy">© 2027 Сергей Аноприев · <a onclick="goTo('contacts')">Связаться со мной</a></div>
+  </div>
+  <div style="text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; opacity: 0.6;">
+    Иллюстрации упражнений: <a href="https://bryllim.github.io/workout-guide/" target="_blank" style="color: var(--accent); text-decoration: none;">Bryl Lim, Workout Guide</a> (CC BY-SA 4.0)
+  </div>
+</footer>
+
+<!-- МОДАЛКИ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('authModal').classList.remove('open')">✕</button>
+    <h2>Личный кабинет</h2>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-tab="login">Вход</button>
+      <button class="auth-tab" data-auth-tab="register">Регистрация</button>
+    </div>
+    <form class="auth-form active" id="loginForm">
+      <div class="form-error" id="loginError"></div>
+      <div class="field"><label>Email</label><input type="email" id="loginEmail" required></div>
+      <div class="field"><label>Пароль</label><input type="password" id="loginPassword" required></div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Войти →</button>
+      <div style="font-size:12px;text-align:center;color:var(--muted);margin-top:8px">Демо-тренер:<br><code>sergey@anopriev.fit</code> / <code>trainer123</code></div>
+    </form>
+    <form class="auth-form" id="registerForm">
+      <div class="form-error" id="registerError"></div>
+      <div class="field"><label>Имя *</label><input type="text" id="regName" required></div>
+      <div class="field"><label>Email *</label><input type="email" id="regEmail" required></div>
+      <div class="field"><label>Телефон</label><input type="tel" id="regPhone"></div>
+      <div class="field"><label>Пароль *</label><input type="password" id="regPassword" minlength="6" required></div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Создать аккаунт →</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="postModal">
+  <div class="modal modal-lg">
+    <button class="modal-close" onclick="document.getElementById('postModal').classList.remove('open')">✕</button>
+    <h2>Новая статья</h2>
+    <!-- Заменили auth-form на modal-form -->
+    <form class="modal-form active" id="postForm">
+      <div class="form-error" id="postError"></div>
+      <div class="field"><label>Заголовок *</label><input type="text" id="postTitle" required></div>
+      <div class="field"><label>Подзаголовок</label><input type="text" id="postMeta"></div>
+      <div class="field">
+        <label>Обложка</label>
+        <input type="text" id="postCover" placeholder="URL или загрузите файл ниже">
+        <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <label for="postCoverFile" style="cursor:pointer;padding:10px 18px;border:1px solid var(--border);border-radius:999px;font-weight:700;font-size:14px">📁 Загрузить</label>
+          <input type="file" id="postCoverFile" accept="image/*" style="display:none">
+          <span id="uploadStatus" style="font-size:13px;color:var(--muted)"></span>
+        </div>
+        <div id="coverPreview" style="display:none;margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid var(--border)"><img src="" style="width:100%;display:block;max-height:180px;object-fit:cover"></div>
+      </div>
+      <div class="field"><label>Текст *</label><textarea id="postContent" rows="10" required></textarea></div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Опубликовать →</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="transformModal">
+  <div class="modal modal-lg">
+    <button class="modal-close" onclick="document.getElementById('transformModal').classList.remove('open')">✕</button>
+    <h2>Добавить результат</h2>
+    <form class="modal-form active" id="transformForm">
+      <div class="form-error" id="transformError"></div>
+      <div class="field" id="transformNameWrap"><label>Имя клиента</label><input type="text" id="tName" required></div>
+      <div class="row-2">
+        <div class="field"><label>Фото ДО *</label><input type="file" id="tBefore" accept="image/*" required></div>
+        <div class="field"><label>Фото ПОСЛЕ *</label><input type="file" id="tAfter" accept="image/*" required></div>
+      </div>
+      <div class="field"><label>Текстовый отзыв</label><textarea id="tReview"></textarea></div>
+      <div class="field"><label>Аудио или видео отзыв</label><input type="file" id="tMedia" accept="audio/*,video/*"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Опубликовать →</button>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ============ HELPERS ============ */
+const getToken = () => localStorage.getItem('anopriev_token');
+const setToken = (t) => t ? localStorage.setItem('anopriev_token', t) : localStorage.removeItem('anopriev_token');
+const getCachedUser = () => { try { return JSON.parse(localStorage.getItem('anopriev_user') || 'null'); } catch(e){ return null; } };
+const setCachedUser = (u) => u ? localStorage.setItem('anopriev_user', JSON.stringify(u)) : localStorage.removeItem('anopriev_user');
+
+async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (getToken()) headers.Authorization = 'Bearer ' + getToken();
+  
+  const res = await fetch(path, { ...options, headers });
+  const text = await res.text();
+  let data = {};
+  try { data = JSON.parse(text); } catch (e) { console.error('Сервер вернул не JSON:', text); }
+  if (!res.ok) throw new Error(data.error || `Ошибка сервера (${res.status})`);
+  return data;
+}
+
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function formatContent(c){ if(!c) return ''; if(/<(p|div|h\d|ul|ol|br|blockquote|hr|img)\b/i.test(c)) return c; return c.split('\n').filter(l=>l.trim()).map(l => '<p>'+escapeHtml(l).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join(''); }
+function formatDate(ts){ const d = new Date(ts), n = new Date(); return d.toDateString() === n.toDateString() ? 'сегодня, ' + d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) : d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}) + ', ' + d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }
+
+/* ============ NAV & THEME ============ */
+const pages = document.querySelectorAll('.page');
+const navLinks = document.querySelectorAll('.nav-link');
+const mobileMenu = document.getElementById('mobileMenu');
+const burger = document.getElementById('burger');
+let currentUser = null;
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const isBlue = document.documentElement.getAttribute('data-theme') === 'blue';
+  if (!isBlue) {
+    document.documentElement.setAttribute('data-theme', 'blue');
+    localStorage.setItem('anopriev_theme', 'blue');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('anopriev_theme', 'raspberry');
+  }
+});
+
+function goTo(page){
+  if (page === 'dashboard' && (!currentUser || currentUser.role !== 'trainer')) page = 'home';
+  if ((page === 'progress' || page === 'my-workouts') && !currentUser) { openAuth('login'); return; }
+  
+  pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+  navLinks.forEach(l => l.classList.toggle('active', l.dataset.page === page));
+  window.scrollTo({top:0, behavior:'smooth'});
+  mobileMenu.classList.remove('open'); burger.textContent = '☰';
+  
+  if (page === 'dashboard') loadBookings();
+  if (page === 'progress') loadProgress();
+  if (page === 'gallery') loadGallery();
+  if (page === 'my-workouts') loadMyBookings();
+  if (page === 'exercises') initExerciseAnimations();
+  
+  try { history.replaceState(null, '', '#' + page); } catch(e){}
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-page]');
+  if (btn) goTo(btn.dataset.page);
+});
+burger.addEventListener('click', () => {
+  const open = mobileMenu.classList.toggle('open');
+  burger.textContent = open ? '✕' : '☰';
+});
+(function(){ const h = location.hash.replace('#',''); if (h && document.getElementById('page-'+h)) goTo(h); })();
+
+/* ============ AUTH ============ */
+const authModal = document.getElementById('authModal');
+function openAuth(tab = 'login'){
+  authModal.classList.add('open');
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.authTab === tab));
+  authModal.querySelectorAll('.auth-form').forEach(f => f.classList.toggle('active', f.id === tab + 'Form'));
+}
+
+document.getElementById('authBtn').addEventListener('click', () => openAuth('login'));
+document.querySelectorAll('.auth-tab').forEach(t => t.addEventListener('click', () => openAuth(t.dataset.authTab)));
+
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const { token, user } = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email: document.getElementById('loginEmail').value, password: document.getElementById('loginPassword').value }) });
+    setToken(token); setCachedUser(user); currentUser = user;
+    authModal.classList.remove('open'); updateAuthUI(); loadPosts();
+    goTo(user.role === 'trainer' ? 'dashboard' : 'progress');
+  } catch(err){ document.getElementById('loginError').textContent = err.message; document.getElementById('loginError').classList.add('show'); }
+});
+
+document.getElementById('registerForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const { token, user } = await api('/api/auth/register', { method: 'POST', body: JSON.stringify({ name: document.getElementById('regName').value, email: document.getElementById('regEmail').value, phone: document.getElementById('regPhone').value, password: document.getElementById('regPassword').value }) });
+    setToken(token); setCachedUser(user); currentUser = user;
+    authModal.classList.remove('open'); updateAuthUI(); loadPosts(); goTo('progress');
+  } catch(err){ document.getElementById('registerError').textContent = err.message; document.getElementById('registerError').classList.add('show'); }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  setToken(null); setCachedUser(null); currentUser = null; updateAuthUI(); goTo('home');
+});
+
+function updateAuthUI(){
+  const btn = document.getElementById('authBtn'), menu = document.getElementById('userMenu');
+  if (currentUser) {
+    btn.style.display = 'none'; menu.style.display = 'flex';
+    document.getElementById('userAvatar').textContent = currentUser.name[0].toUpperCase();
+    document.getElementById('userName').textContent = currentUser.name.split(' ')[0];
+    const r = document.getElementById('userRole'); r.textContent = currentUser.role === 'trainer' ? 'Тренер' : 'Клиент'; r.dataset.role = currentUser.role;
+  } else {
+    btn.style.display = 'block'; menu.style.display = 'none';
+  }
+  
+  document.querySelectorAll('.trainer-only').forEach(el => el.style.display = currentUser?.role === 'trainer' ? '' : 'none');
+  document.querySelectorAll('.client-only').forEach(el => el.style.display = currentUser?.role === 'client' ? 'block' : 'none');
+  
+  const createPostBtn = document.getElementById('createPostBtn');
+  if (createPostBtn) createPostBtn.style.display = currentUser?.role === 'trainer' ? 'block' : 'none';
+  
+  const addTransformBtn = document.getElementById('addTransformBtn');
+  if (addTransformBtn) addTransformBtn.style.display = currentUser ? 'block' : 'none';
+  
+  const progressNote = document.getElementById('progressAuthNote');
+  if (progressNote) progressNote.style.display = currentUser ? 'none' : 'block';
+  
+  const progressLayout = document.getElementById('progressLayout');
+  if (progressLayout) progressLayout.style.display = currentUser ? 'grid' : 'none';
+  
+  const trainerSelectWrap = document.getElementById('trainerSelectWrap');
+  if (trainerSelectWrap) trainerSelectWrap.style.display = currentUser?.role === 'trainer' ? 'block' : 'none';
+}
+
+/* ============ POSTS ============ */
+async function loadPosts(){
+  try {
+    const { posts } = await api('/api/posts');
+    document.getElementById('articlesList').innerHTML = posts.length ? posts.map(p => `
+      <article class="article card" data-post-id="${p.id}">
+        ${p.coverUrl ? `<div class="article-cover"><img src="${escapeHtml(p.coverUrl)}" loading="lazy"></div>` : ''}
+        <div class="article-head">
+          <div class="article-head-main"><div class="article-meta">${escapeHtml(p.meta)}</div><h3>${escapeHtml(p.title)}</h3></div>
+          <div class="article-head-actions"><button class="like-btn ${p.likedByMe?'liked':''}"><span class="heart">♥</span> <span>${p.likesCount}</span></button><span class="article-toggle">+</span></div>
+        </div>
+        <div class="article-body"><div class="article-body-inner"><div class="article-content">${formatContent(p.content)}</div>
+        <div class="comments-block"><div class="comments-title">💬 Комментарии <span class="comments-count">${p.commentsCount}</span></div><div class="comments-list" data-post-id="${p.id}"><div class="comments-loading">Загрузка…</div></div>
+        <form class="comment-form" data-post-id="${p.id}" style="display:none"><input type="text" class="comment-input" placeholder="Ваш комментарий..." maxlength="500" required><button type="submit" class="btn-send">→</button></form>
+        <div class="comment-auth-note">Войдите, чтобы оставить комментарий</div></div></div></div>
+      </article>
+    `).join('') : '<div class="empty-state">Пока нет статей.</div>';
+    
+    document.querySelectorAll('.article-head').forEach(h => h.onclick = (e) => { if(!e.target.closest('.like-btn')) h.parentElement.classList.toggle('open'); });
+    document.querySelectorAll('.like-btn').forEach(b => b.onclick = async () => {
+      if(!currentUser) return openAuth('login');
+      const postId = b.closest('.article').dataset.postId;
+      const { liked, likesCount } = await api(`/api/posts/${postId}/like`, { method: 'POST' });
+      b.classList.toggle('liked', liked); b.querySelector('span:last-child').textContent = likesCount;
+    });
+  } catch(e) { document.getElementById('articlesList').innerHTML = `<div class="empty-state">${e.message}</div>`; }
+}
+
+/* ============ GALLERY ============ */
+async function loadGallery() {
+  try {
+    const { transformations } = await api('/api/transformations');
+    const grid = document.getElementById('galleryList');
+    if (!transformations.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">Пока нет результатов. Станьте первым!</div>'; return;
+    }
+    grid.innerHTML = transformations.map(t => {
+      let mediaHTML = '';
+      if (t.reviewMedia) {
+        if (t.reviewMediaType === 'video') mediaHTML = `<video src="${t.reviewMedia}" controls style="width:100%;border-radius:12px;margin-top:12px;background:#000"></video>`;
+        else if (t.reviewMediaType === 'audio') mediaHTML = `<audio src="${t.reviewMedia}" controls style="width:100%;margin-top:12px"></audio>`;
+      }
+      return `
+      <div class="card transform-card">
+        <div class="transform-photos">
+          <span class="transform-label label-before">До</span><img src="${t.photoBefore}" alt="До">
+          <span class="transform-label label-after">После</span><img src="${t.photoAfter}" alt="После">
+        </div>
+        <div class="transform-info"><h4>${escapeHtml(t.clientName)}</h4>
+        ${t.reviewText ? `<p>«${escapeHtml(t.reviewText)}»</p>` : ''}${mediaHTML}</div>
+      </div>`;
+    }).join('');
+  } catch(e) { console.error(e); }
+}
+
+document.getElementById('addTransformBtn').addEventListener('click', () => {
+  if(!currentUser) return openAuth('login');
+  document.getElementById('transformModal').classList.add('open');
+  document.getElementById('transformForm').reset();
+  document.getElementById('transformError').classList.remove('show');
+  const isTrainer = currentUser.role === 'trainer';
+  document.getElementById('transformNameWrap').style.display = isTrainer ? 'block' : 'none';
+  document.getElementById('tName').disabled = !isTrainer;
+  if (!isTrainer) document.getElementById('tName').value = currentUser.name;
+});
+
+document.getElementById('transformForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Загрузка...';
+  try {
+    const fd = new FormData();
+    if (currentUser.role === 'trainer') fd.append('clientName', document.getElementById('tName').value);
+    fd.append('before', document.getElementById('tBefore').files[0]);
+    fd.append('after', document.getElementById('tAfter').files[0]);
+    fd.append('reviewText', document.getElementById('tReview').value);
+    const media = document.getElementById('tMedia').files[0];
+    if (media) fd.append('reviewMedia', media);
+    
+    const res = await fetch('/api/transformations', { method: 'POST', headers: { Authorization: 'Bearer ' + getToken() }, body: fd });
+    if (!res.ok) throw new Error('Ошибка загрузки');
+    document.getElementById('transformModal').classList.remove('open');
+    loadGallery();
+  } catch(err) { document.getElementById('transformError').textContent = err.message; document.getElementById('transformError').classList.add('show'); }
+  finally { btn.disabled = false; btn.textContent = 'Опубликовать →'; }
+});
+
+/* ============ PROGRESS ============ */
+async function loadProgress() {
+  if (!currentUser) return;
+  try {
+    const { entries } = await api('/api/progress');
+    document.querySelector('#progressTable tbody').innerHTML = entries.map(e => `
+      <tr><td>${new Date(e.createdAt).toLocaleDateString('ru-RU')}</td><td>${escapeHtml(e.userName)}</td>
+      <td>${e.weight || '—'}</td><td>${e.chest || '—'}</td><td>${e.waist || '—'}</td><td>${e.hips || '—'}</td><td>${escapeHtml(e.notes) || '—'}</td></tr>
+    `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">Нет записей</td></tr>';
+  } catch(e) { console.error(e); }
+}
+
+document.getElementById('addProgressForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await api('/api/progress', { method: 'POST', body: JSON.stringify({
+      weight: document.getElementById('pWeight').value || null, chest: document.getElementById('pChest').value || null,
+      waist: document.getElementById('pWaist').value || null, hips: document.getElementById('pHips').value || null, notes: document.getElementById('pNotes').value
+    })});
+    e.target.reset(); loadProgress();
+  } catch(err) { alert(err.message); }
+});
+
+/* ============ BOOKINGS & MY WORKOUTS ============ */
+let allBookings = [], myBookings = [];
+const STATUS_LABELS = { new: 'Новая', called: 'Перезвонил', done: 'Завершено', cancelled: 'Отменена' };
+const MY_STATUS_LABELS = { new: 'На рассмотрении', called: 'Подтверждена', done: 'Завершена', cancelled: 'Отменена' };
+
+function updatePrice() {
+  const sel = document.getElementById('cGoal');
+  if (!sel) return;
+  document.getElementById('cPrice').value = sel.options[sel.selectedIndex].dataset.price || '';
+}
+
+document.getElementById('bookingForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button'); const success = document.getElementById('bookingSuccess'); const error = document.getElementById('bookingError');
+  success.classList.remove('show'); error.classList.remove('show'); btn.disabled = true; btn.textContent = 'Отправка...';
+  try {
+    await api('/api/bookings', { method: 'POST', body: JSON.stringify({
+      name: document.getElementById('cName').value.trim(), phone: document.getElementById('cPhone').value.trim(),
+      email: document.getElementById('cEmail').value.trim(), goal: document.getElementById('cGoal').value,
+      price: document.getElementById('cPrice').value, preferredTime: document.getElementById('cTime').value.trim(), message: document.getElementById('cMessage').value.trim()
+    })});
+    success.classList.add('show'); e.target.reset();
+    if (currentUser) { document.getElementById('cName').value = currentUser.name || ''; document.getElementById('cPhone').value = currentUser.phone || ''; }
+    updatePrice(); setTimeout(() => success.classList.remove('show'), 5000);
+  } catch(err) { error.textContent = err.message; error.classList.add('show'); }
+  finally { btn.disabled = false; btn.textContent = 'Отправить →'; }
+});
+
+async function loadMyBookings() {
+  if (!currentUser || currentUser.role !== 'client') return;
+  try {
+    const { bookings } = await api('/api/my-bookings');
+    myBookings = bookings;
+    renderMyBookings();
+  } catch(e) { console.error(e); }
+}
+
+function renderMyBookings() {
+  const filter = document.querySelector('#myBookingsFilters .filter.active')?.dataset.mfilter || 'all';
+  const container = document.getElementById('myBookingsList');
+  let filtered = myBookings;
+  if (filter === 'upcoming') filtered = myBookings.filter(b => b.status === 'new' || b.status === 'called');
+  if (filter === 'done') filtered = myBookings.filter(b => b.status === 'done');
+  if (filter === 'cancelled') filtered = myBookings.filter(b => b.status === 'cancelled');
+  
+  container.innerHTML = filtered.length ? filtered.map(b => `
+    <div class="card booking" style="border-left: 4px solid ${b.status === 'done' ? '#78dc8c' : b.status === 'cancelled' ? '#ff6b6b' : 'var(--accent)'}">
+      <div class="booking-main"><div class="booking-head"><b>${escapeHtml(b.goal)}</b><span class="status status-${b.status}">${MY_STATUS_LABELS[b.status]}</span></div>
+      <div class="booking-meta"><span>💰 ${escapeHtml(b.price || '—')}</span><span>🕒 ${formatDate(b.createdAt)}</span>${b.preferredTime ? `<span>⏰ ${escapeHtml(b.preferredTime)}</span>` : ''}</div>
+      ${b.message ? `<div class="booking-msg">Ваш коммент: ${escapeHtml(b.message)}</div>` : ''}</div>
+    </div>
+  `).join('') : '<div class="empty-state">Тренировок в этой категории пока нет.</div>';
+}
+
+document.querySelectorAll('#myBookingsFilters .filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#myBookingsFilters .filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); renderMyBookings();
+  });
+});
+
+async function loadBookings() {
+  if (!currentUser || currentUser.role !== 'trainer') return;
+  try {
+    const { bookings } = await api('/api/bookings');
+    allBookings = bookings; renderBookings();
+  } catch(e) { document.getElementById('bookingsList').innerHTML = `<div class="empty-state">Ошибка: ${e.message}</div>`; }
+}
+
+function renderBookings() {
+  const filter = document.querySelector('#bFilters .filter.active')?.dataset.bfilter || 'all';
+  const filtered = filter === 'all' ? allBookings : allBookings.filter(b => b.status === filter);
+  const container = document.getElementById('bookingsList');
+  const today = new Date(); today.setHours(0,0,0,0);
+  
+  document.getElementById('statTotal').textContent = allBookings.length;
+  document.getElementById('statNew').textContent = allBookings.filter(b => b.status === 'new').length;
+  document.getElementById('statToday').textContent = allBookings.filter(b => b.createdAt >= today.getTime()).length;
+
+  container.innerHTML = filtered.length ? filtered.map(b => `
+    <div class="card booking" data-bid="${b.id}">
+      <div class="booking-main"><div class="booking-head"><b>${escapeHtml(b.name)}</b><span class="status status-${b.status}">${STATUS_LABELS[b.status]}</span>${b.userId ? '<span style="font-size:11px;color:var(--accent);font-weight:800">зарегистрирован</span>' : ''}</div>
+      <div class="booking-meta"><span>📞 ${escapeHtml(b.phone)}</span><span>🎯 ${escapeHtml(b.goal)}</span><span>💰 ${escapeHtml(b.price || '—')}</span><span>🕒 ${formatDate(b.createdAt)}</span>${b.preferredTime ? `<span>⏰ ${escapeHtml(b.preferredTime)}</span>` : ''}</div>
+      ${b.message ? `<div class="booking-msg">${escapeHtml(b.message)}</div>` : ''}</div>
+      <div class="booking-actions"><a href="tel:${b.phone.replace(/[^+\d]/g,'')}" class="btn-call">📞 Позвонить</a>
+      ${b.status !== 'called' ? `<button class="btn-status" data-action="status" data-status="called">Перезвонил</button>` : ''}
+      ${b.status !== 'done' ? `<button class="btn-status" data-action="status" data-status="done">Завершить</button>` : ''}
+      <button class="btn-delete-b" data-action="delete">✕</button></div>
+    </div>
+  `).join('') : '<div class="empty-state">Заявок пока нет.</div>';
+
+  container.querySelectorAll('[data-action]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.closest('.booking').dataset.bid;
+      if (btn.dataset.action === 'status') { await api(`/api/bookings/${id}`, { method: 'PATCH', body: JSON.stringify({ status: btn.dataset.status }) }); loadBookings(); }
+      if (btn.dataset.action === 'delete' && confirm('Удалить?')) { await api(`/api/bookings/${id}`, { method: 'DELETE' }); loadBookings(); }
+    };
+  });
+}
+
+document.querySelectorAll('#bFilters .filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#bFilters .filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); renderBookings();
+  });
+});
+
+/* ============ CREATE POST ============ */
+document.getElementById('createPostBtn').addEventListener('click', () => {
+  document.getElementById('postModal').classList.add('open');
+  document.getElementById('postForm').reset();
+  document.getElementById('coverPreview').style.display = 'none';
+});
+document.getElementById('postCoverFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const status = document.getElementById('uploadStatus'); status.textContent = '⏳ Загрузка...';
+  try {
+    const fd = new FormData(); fd.append('image', file);
+    const res = await fetch('/api/upload', { method: 'POST', headers: { Authorization: 'Bearer ' + getToken() }, body: fd });
+    const data = await res.json(); if (!res.ok) throw new Error(data.error);
+    document.getElementById('postCover').value = data.url;
+    document.getElementById('coverPreview').querySelector('img').src = data.url;
+    document.getElementById('coverPreview').style.display = 'block';
+    status.textContent = '✅ Загружено';
+  } catch(err) { status.textContent = '❌ ' + err.message; }
+});
+
+document.getElementById('postForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button'); btn.disabled = true;
+  try {
+    await api('/api/posts', { method: 'POST', body: JSON.stringify({
+      title: document.getElementById('postTitle').value, meta: document.getElementById('postMeta').value,
+      content: document.getElementById('postContent').value, coverUrl: document.getElementById('postCover').value
+    })});
+    document.getElementById('postModal').classList.remove('open'); loadPosts();
+  } catch(err) { document.getElementById('postError').textContent = err.message; document.getElementById('postError').classList.add('show'); }
+  finally { btn.disabled = false; }
+});
+
+/* ============ КАЛЬКУЛЯТОР ============ */
+document.getElementById('calcForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const sex = document.querySelector('input[name="sex"]:checked').value;
+  const age = +document.getElementById('age').value, weight = +document.getElementById('weight').value, height = +document.getElementById('height').value;
+  const activity = +document.getElementById('activity').value, goal = document.getElementById('goal').value;
+  const bmr = sex === 'm' ? 10*weight + 6.25*height - 5*age + 5 : 10*weight + 6.25*height - 5*age - 161;
+  const tdee = bmr * activity;
+  let target = goal === 'lose' ? tdee * 0.8 : (goal === 'gain' ? tdee * 1.15 : tdee);
+  const protein = Math.round(weight * (goal === 'keep' ? 1.6 : 2.0)), fat = Math.round((target * 0.27) / 9), carbs = Math.round((target - protein*4 - fat*9) / 4);
+  document.getElementById('calcResult').innerHTML = `
+    <div class="result-kcal"><b>${Math.round(target)}</b><span>ккал / день</span></div>
+    <div class="macro"><div class="macro-head"><span>Белки</span><span>${protein} г</span></div><div class="macro-bar"><i style="width:30%"></i></div></div>
+    <div class="macro"><div class="macro-head"><span>Жиры</span><span>${fat} г</span></div><div class="macro-bar"><i style="width:30%"></i></div></div>
+    <div class="macro"><div class="macro-head"><span>Углеводы</span><span>${carbs} г</span></div><div class="macro-bar"><i style="width:40%"></i></div></div>`;
+});
+
+/* ============ УПРАЖНЕНИЯ (Генератор) ============ */
+ const exercisesData = [
+  // ГРУДЬ
+  { slug: 'bench-press', name: 'Жим штанги лёжа', group: 'Грудь', cat: 'chest', desc: 'Базовое упражнение. Лопатки сведены.', sets: '4', reps: '8-12' },
+  { slug: 'push-up', name: 'Отжимания от пола', group: 'Грудь', cat: 'chest', desc: 'Тело — единая линия, локти под углом ~45°.', sets: '4', reps: '10-15' },
+  { slug: 'incline-dumbbell-press', name: 'Жим гантелей на наклонной', group: 'Грудь', cat: 'chest', desc: 'Акцент на верхнюю часть груди. Скамья 30-45°.', sets: '4', reps: '10-12' },
+  { slug: 'dumbbell-bench-press', name: 'Жим гантелей лёжа', group: 'Грудь', cat: 'chest', desc: 'Большая амплитуда, лучше растягивает.', sets: '4', reps: '10-12' },
+  { slug: 'cable-fly', name: 'Сведения в кроссовере', group: 'Грудь', cat: 'chest', desc: 'Изолирующее упражнение для груди.', sets: '3', reps: '12-15' },
+  
+  // СПИНА
+  { slug: 'deadlift', name: 'Становая тяга', group: 'Спина', cat: 'back', desc: 'Базовое упражнение для всего тела.', sets: '4', reps: '6-8' },
+  { slug: 'pull-up', name: 'Подтягивания', group: 'Спина', cat: 'back', desc: 'Широчайшие мышцы. Тяга к груди.', sets: '4', reps: '6-10' },
+  { slug: 'barbell-row', name: 'Тяга штанги в наклоне', group: 'Спина', cat: 'back', desc: 'Толщина спины. Корпус параллельно полу.', sets: '4', reps: '8-10' },
+  { slug: 'lat-pulldown', name: 'Тяга верхнего блока', group: 'Спина', cat: 'back', desc: 'Альтернатива подтягиваниям. Локти вниз.', sets: '4', reps: '10-12' },
+  
+  // НОГИ
+  { slug: 'squat', name: 'Приседания со штангой', group: 'Ноги', cat: 'legs', desc: 'Король упражнений. Спина прямая.', sets: '4', reps: '8-12' },
+  { slug: 'romanian-deadlift', name: 'Румынская тяга', group: 'Ноги', cat: 'legs', desc: 'Бицепс бедра. Таз назад, спина прямая.', sets: '4', reps: '8-10' },
+  { slug: 'leg-press', name: 'Жим ногами', group: 'Ноги', cat: 'legs', desc: 'Безопасная нагрузка на квадрицепсы.', sets: '4', reps: '10-15' },
+  { slug: 'leg-extension', name: 'Разгибание ног', group: 'Ноги', cat: 'legs', desc: 'Изоляция квадрицепса. Плавно.', sets: '3', reps: '12-15' },
+  
+  // ПЛЕЧИ
+  { slug: 'overhead-press', name: 'Жим штанги стоя', group: 'Плечи', cat: 'shoulders', desc: 'Базовое на плечи. Поясница не прогибается.', sets: '4', reps: '8-10' },
+  { slug: 'seated-dumbbell-press', name: 'Жим гантелей сидя', group: 'Плечи', cat: 'shoulders', desc: 'Изолированная проработка дельт.', sets: '4', reps: '10-12' },
+  { slug: 'lateral-raise', name: 'Махи гантелями', group: 'Плечи', cat: 'shoulders', desc: 'Средняя дельта. До уровня плеч.', sets: '4', reps: '12-15' },
+  { slug: 'rear-delt-fly', name: 'Разведения в наклоне', group: 'Плечи', cat: 'shoulders', desc: 'Задняя дельта. Корпус параллельно.', sets: '4', reps: '12-15' },
+  { slug: 'shrug', name: 'Шраги', group: 'Плечи', cat: 'shoulders', desc: 'Трапеции. Подъём плеч вверх.', sets: '4', reps: '12-15' },
+  
+  // РУКИ
+  { slug: 'bicep-curl', name: 'Подъём штанги на бицепс', group: 'Руки', cat: 'arms', desc: 'Классика. Локти зафиксированы.', sets: '4', reps: '10-12' },
+  { slug: 'hammer-curl', name: 'Молотковые сгибания', group: 'Руки', cat: 'arms', desc: 'Брахиалис. Нейтральный хват.', sets: '3', reps: '10-12' },
+  { slug: 'close-grip-bench-press', name: 'Жим узким хватом', group: 'Руки', cat: 'arms', desc: 'Трицепсовая база. Хват на ширине плеч.', sets: '4', reps: '8-10' },
+  
+  // ПРЕСС
+  { slug: 'plank', name: 'Планка', group: 'Пресс', cat: 'core', desc: 'Статика для кора. Тело прямое.', sets: '3', reps: '45-60 сек' },
+  { slug: 'crunch', name: 'Скручивания', group: 'Пресс', cat: 'core', desc: 'Прямая мышца живота.', sets: '3', reps: '15-20' },
+  { slug: 'russian-twist', name: 'Русский твист', group: 'Пресс', cat: 'core', desc: 'Косые мышцы живота.', sets: '3', reps: '20' },
+  { slug: 'mountain-climber', name: 'Скалолаз', group: 'Пресс', cat: 'core', desc: 'Динамическая планка + кардио.', sets: '3', reps: '30-40 сек' },
+  
+  // КАРДИО
+  { slug: 'jumping-jack', name: 'Джампинг Джек', group: 'Кардио', cat: 'cardio', desc: 'Разминка и жиросжигание.', sets: '3', reps: '30-45 сек' },
+  { slug: 'burpee', name: 'Бёрпи', group: 'Кардио', cat: 'cardio', desc: 'Упражнение для всего тела.', sets: '3', reps: '10-15' },
+  { slug: 'high-knees', name: 'Высокие колени', group: 'Кардио', cat: 'cardio', desc: 'Быстрый бег на месте.', sets: '3', reps: '30-40 сек' },
+  { slug: 'jump-rope', name: 'Скакалка', group: 'Кардио', cat: 'cardio', desc: 'Координация и выносливость.', sets: '3', reps: '1-2 мин' }
+];
+
+function renderExercises() {
+  const grid = document.getElementById('exercisesGrid');
+  grid.innerHTML = exercisesData.map(ex => `
+    <article class="exercise-card" data-group="${ex.cat}">
+      <div class="exercise-visual">
+        <img class="exercise-anim" data-slug="${ex.slug}" alt="${ex.name}" onerror="this.style.display='none'">
+      </div>
+      <div class="exercise-info">
+        <span class="exercise-group">${ex.group}</span>
+        <h3>${ex.name}</h3>
+        <p>${ex.desc}</p>
+        <div class="exercise-sets"><span><b>${ex.sets}</b> подхода</span><span><b>${ex.reps}</b> повторений</span></div>
+      </div>
+    </article>
+  `).join('');
+  initExerciseAnimations();
+}
+
+function initExerciseAnimations() {
+  const images = document.querySelectorAll('.exercise-anim');
+  
+  images.forEach((img, index) => {
+    const slug = img.dataset.slug;
+    if (!slug) return;
+    
+    // Теперь картинки берутся из локальной папки "exercises"
+    const baseUrl = `exercises/${slug}/frame-`;
+    const frames = [
+      `${baseUrl}1.svg`,
+      `${baseUrl}2.svg`,
+      `${baseUrl}3.svg`
+    ];
+    
+    img.src = frames[0];
+    img.onerror = function() { this.style.display = 'none'; };
+
+    let currentFrame = 0;
+    const speed = 800 + (index % 5) * 100;
+
+    setInterval(() => {
+      currentFrame = (currentFrame + 1) % frames.length;
+      img.src = frames[currentFrame];
+    }, speed);
+  });
+}
+
+document.querySelectorAll('#exFilters .filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#exFilters .filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.exercise-card').forEach(card => {
+      card.style.display = (f === 'all' || card.dataset.group === f) ? '' : 'none';
+    });
+  });
+});
+
+/* ============ INIT ============ */
+(async () => {
+  currentUser = getCachedUser();
+  updateAuthUI();
+  
+  try { 
+    const { user } = await api('/api/auth/me'); 
+    currentUser = user; 
+    setCachedUser(user); 
+  } catch(e) { 
+    setToken(null); 
+    setCachedUser(null); 
+    currentUser = null; 
+  }
+  
+  updateAuthUI();
+  loadPosts();
+  renderExercises();
+})();
+</script>
+</body>
+</html>
