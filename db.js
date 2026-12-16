@@ -24,15 +24,17 @@ async function init() {
       created_at    BIGINT NOT NULL
     );`,
 
-    `CREATE TABLE IF NOT EXISTS posts (
+        `CREATE TABLE IF NOT EXISTS posts (
       id         SERIAL PRIMARY KEY,
       title      VARCHAR(255) NOT NULL,
       meta       VARCHAR(255) NOT NULL DEFAULT '',
       content    TEXT NOT NULL,
       cover_url  VARCHAR(500) NOT NULL DEFAULT '',
+      media      JSONB NOT NULL DEFAULT '[]'::jsonb,
       author_id  INTEGER REFERENCES users(id) ON DELETE SET NULL,
       created_at BIGINT NOT NULL
     );`,
+    `ALTER TABLE posts ADD COLUMN IF NOT EXISTS media JSONB DEFAULT '[]'::jsonb;`,
 
     `CREATE TABLE IF NOT EXISTS comments (
       id         SERIAL PRIMARY KEY,
@@ -78,16 +80,27 @@ async function init() {
     `CREATE TABLE IF NOT EXISTS transformations (
       id           SERIAL PRIMARY KEY,
       client_name  VARCHAR(120) NOT NULL,
-      photo_before VARCHAR(500) NOT NULL,
-      photo_after  VARCHAR(500) NOT NULL,
+      photo_before VARCHAR(500) NOT NULL DEFAULT '',
+      photo_after  VARCHAR(500) NOT NULL DEFAULT '',
       review_text  TEXT NOT NULL DEFAULT '',
+      description  TEXT NOT NULL DEFAULT '',
+      media        JSONB NOT NULL DEFAULT '[]'::jsonb,
       review_media VARCHAR(500) DEFAULT '',
       review_media_type VARCHAR(50) DEFAULT '',
       user_id      INTEGER REFERENCES users(id) ON DELETE SET NULL,
       created_at   BIGINT NOT NULL
     );`,
+    `ALTER TABLE transformations ADD COLUMN IF NOT EXISTS description TEXT DEFAULT '';`,
+    `ALTER TABLE transformations ADD COLUMN IF NOT EXISTS media JSONB DEFAULT '[]'::jsonb;`,
     `ALTER TABLE transformations ADD COLUMN IF NOT EXISTS review_media VARCHAR(500) DEFAULT '';`,
-    `ALTER TABLE transformations ADD COLUMN IF NOT EXISTS review_media_type VARCHAR(50) DEFAULT '';`
+    `ALTER TABLE transformations ADD COLUMN IF NOT EXISTS review_media_type VARCHAR(50) DEFAULT '';`,
+
+    `CREATE TABLE IF NOT EXISTS certificates (
+      id         SERIAL PRIMARY KEY,
+      title      VARCHAR(255) NOT NULL DEFAULT '',
+      image_url  VARCHAR(500) NOT NULL,
+      created_at BIGINT NOT NULL
+    );`
   ];
 
   for (const sql of statements) {
