@@ -126,6 +126,7 @@ async function seed() {
       { url: '/photos/vlad-3.jpg', type: 'image' }
     ];
 
+    // Кейс 1: Влад
     await pool.query(
       `INSERT INTO transformations (client_name, photo_before, photo_after, review_text, description, media, user_id, created_at)
        VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)`,
@@ -227,6 +228,7 @@ async function seed() {
       { url: '/photos/wedding-audio-2.ogg', type: 'audio' }
     ];
 
+    // Кейс 2: Платье
     await pool.query(
       `INSERT INTO transformations (client_name, photo_before, photo_after, review_text, description, media, user_id, created_at)
        VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)`,
