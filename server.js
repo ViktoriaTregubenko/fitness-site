@@ -54,195 +54,117 @@ const upload = multer({
 
 /* ============ SEED ============ */
 async function seed() {
-  const { rows: trainers } = await pool.query("SELECT id FROM users WHERE role = 'trainer' LIMIT 1");
-  let trainerId;
+  try {
+    const { rows: trainers } = await pool.query("SELECT id FROM users WHERE role = 'trainer' LIMIT 1");
+    let trainerId;
 
-  if (trainers.length === 0) {
-    const hash = bcrypt.hashSync('trainer123', 10);
-    const { rows } = await pool.query(
-      `INSERT INTO users (email, password_hash, name, phone, role, created_at)
-       VALUES ($1, $2, $3, $4, 'trainer', $5) RETURNING id`,
-      ['sergey@anopriev.fit', hash, 'Сергей Аноприев', '+7 (999) 123-45-67', Date.now()]
-    );
-    trainerId = rows[0].id;
-    console.log('👤 Создан аккаунт тренера: sergey@anopriev.fit / trainer123');
-  } else {
-    trainerId = trainers[0].id;
-  }
-
-  // Стартовая статья
-  const { rows: existingPosts } = await pool.query('SELECT COUNT(*)::int AS n FROM posts');
-  if (existingPosts[0].n === 0) {
-    await pool.query(
-      `INSERT INTO posts (title, meta, content, cover_url, author_id, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      ['Немного фактов обо мне', 'Пост-знакомство', 'Я — фитнес-наставник, который помогает прийти к результату через осознанный подход без страха и выгорания.', '', trainerId, Date.now()]
-    );
-  }
-
-  // Сертификаты
-  const { rows: existingCerts } = await pool.query('SELECT COUNT(*)::int AS n FROM certificates');
-  if (existingCerts[0].n === 0) {
-    const certs = [
-      { url: '/photos/cert-1.jpg' },
-      { url: '/photos/cert-2.jpg' },
-      { url: '/photos/cert-3.jpg' },
-      { url: '/photos/cert-4.jpg' },
-      { url: '/photos/cert-5.jpg' }
-    ];
-    for (const c of certs) {
-      await pool.query(
-        'INSERT INTO certificates ( image_url, created_at) VALUES ($1, $2, $3)',
-        [c.title, c.url, Date.now()]
+    if (trainers.length === 0) {
+      const hash = bcrypt.hashSync('trainer123', 10);
+      const { rows } = await pool.query(
+        `INSERT INTO users (email, password_hash, name, phone, role, created_at)
+         VALUES ($1, $2, $3, $4, 'trainer', $5) RETURNING id`,
+        ['sergey@anopriev.fit', hash, 'Сергей Аноприев', '+7 (999) 123-45-67', Date.now()]
       );
+      trainerId = rows[0].id;
+      console.log('👤 Создан аккаунт тренера: sergey@anopriev.fit / trainer123');
+    } else {
+      trainerId = trainers[0].id;
     }
-  }
 
-  // Кейсы «До/После»
-  const { rows: existingTrans } = await pool.query('SELECT COUNT(*)::int AS n FROM transformations');
-  if (existingTrans[0].n === 0) {
-    // Кейс 1: Влад
-    const vladDesc = `Пришёл набрать массу. Ушёл мастером спорта.
+    // Стартовая статья
+    const { rows: existingPosts } = await pool.query('SELECT COUNT(*)::int AS n FROM posts');
+    if (existingPosts[0].n === 0) {
+      await pool.query(
+        `INSERT INTO posts (title, meta, content, cover_url, author_id, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        ['Немного фактов обо мне', 'Пост-знакомство', 'Я — фитнес-наставник, который помогает прийти к результату через осознанный подход.', '', trainerId, Date.now()]
+      );
+      console.log('📝 Добавлена стартовая статья');
+    }
 
+    // Сертификаты (5 шт.)
+    const { rows: existingCerts } = await pool.query('SELECT COUNT(*)::int AS n FROM certificates');
+    if (existingCerts[0].n === 0) {
+      const certs = [
+        { title: 'Сертификат FPA', url: '/photos/cert-1.jpg' },
+        { title: 'Сертификат NSCA', url: '/photos/cert-2.jpg' },
+        { title: 'Диплом о профессиональной переподготовке', url: '/photos/cert-3.jpg' },
+        { title: 'Сертификат по функциональному тренингу', url: '/photos/cert-4.jpg' },
+        { title: 'Сертификат по нутрициологии', url: '/photos/cert-5.jpg' }
+      ];
+      for (const c of certs) {
+        await pool.query(
+          'INSERT INTO certificates (title, image_url, created_at) VALUES ($1, $2, $3)',
+          [c.title, c.url, Date.now()]
+        );
+      }
+      console.log('🏅 Добавлены 5 сертификатов');
+    }
 
-Влад. 10 месяцев работы. 
+    // Кейсы «До/После»
+    const { rows: existingTrans } = await pool.query('SELECT COUNT(*)::int AS n FROM transformations');
+    if (existingTrans[0].n === 0) {
+      const vladDesc = `Пришёл набрать массу. Ушёл мастером спорта.
+
+Влад. 10 месяцев работы.
 
 Составили программу под него, подкрутили питание, начали работать.
+А потом он загорелся идеей выступить по строгому подъёму на бицепс.
+Итог — мастер спорта. С первой попытки.`;
 
-А потом в процессе он загорелся идеей - выступить по строгому подъёму на бицепс. 
-Не просто попробовать, а взять разряд.
+      const vladMedia = [
+        { url: '/photos/vlad-1.jpg', type: 'image' },
+        { url: '/photos/vlad-2.jpg', type: 'image' },
+        { url: '/photos/vlad-3.jpg', type: 'image' }
+      ];
 
-Перестроили тренировки. Поменяли акценты. Работали под конкретный результат.
+      await pool.query(
+        `INSERT INTO transformations (client_name, photo_before, photo_after, review_text, description, media, user_id, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)`,
+        [
+          'Влад — мастер спорта',
+          '/photos/vlad-1.jpg',
+          '/photos/vlad-2.jpg',
+          '',
+          vladDesc,
+          JSON.stringify(vladMedia),
+          trainerId,
+          Date.now() - 1000
+        ]
+      );
 
-Итог - мастер спорта. С первой попытки.
+      const dressDesc = `ПЛАТЬЕ ПРИШЛОСЬ УШИВАТЬ. ПЛАН БЫЛ ПРОСТО «ВЛЕЗТЬ» 😏
 
-Вот что мне нравится в работе с людьми. Человек приходит с одной целью, а уходит с результатом, о котором даже не мечтал.
+Девушка пришла за 3 месяца до свадьбы с запросом «хочу влезть в платье».
+Силовые 2–3 раза в неделю, питание и регулярность.
+Результат: платье пришлось ушивать.`;
 
-Растёт не только тело - растут амбиции.`;
+      const dressMedia = [
+        { url: '/photos/wedding-1.jpg', type: 'image' },
+        { url: '/photos/wedding-video.mp4', type: 'video' },
+        { url: '/photos/wedding-audio-1.ogg', type: 'audio' },
+        { url: '/photos/wedding-audio-2.ogg', type: 'audio' }
+      ];
 
-    const vladMedia = [
-      { url: '/photos/vlad-1.jpg', type: 'image' },
-      { url: '/photos/vlad-2.jpg', type: 'image' },
-      { url: '/photos/vlad-3.jpg', type: 'image' }
-    ];
+      await pool.query(
+        `INSERT INTO transformations (client_name, photo_before, photo_after, review_text, description, media, user_id, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)`,
+        [
+          'Платье пришлось ушивать',
+          '/photos/wedding-1.jpg',
+          '',
+          '',
+          dressDesc,
+          JSON.stringify(dressMedia),
+          trainerId,
+          Date.now()
+        ]
+      );
 
-    // Кейс 1: Влад
-    await pool.query(
-      `INSERT INTO transformations (client_name, photo_before, photo_after, review_text, description, media, user_id, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)`,
-      [
-        'Влад — мастер спорта',
-        '/photos/vlad-1.jpg',
-        '/photos/vlad-2.jpg',
-        '',
-        vladDesc,
-        JSON.stringify(vladMedia),
-        trainerId,
-        Date.now() - 1000
-      ]
-    );
-
-    // Кейс 2: Платье
-    const dressDesc = `ПЛАТЬЕ ПРИШЛОСЬ УШИВАТЬ. ПЛАН БЫЛ ПРОСТО «ВЛЕЗТЬ» 😏
-
-
-девушка приходит ко мне за 3 месяца до свадьбы
-запрос максимально жизненный: - «хочу влезть в платье»
-
-———
-
-что по факту?
-
-платье в талии НЕ сходится
-срок - 3 месяца
-рядом муж (тоже тренируется, но тут больше как группа поддержки 😄)
-
-главный герой - она
-
-———
-
-что делали:
-
-— силовые 2–3 раза в неделю
-— питание (да, не идеально, да, местами косячили - как все живые люди)
-— регулярность (самое скучное и самое важное)
-
-без магии
-без «секретных методик из Тибета»
-
-———
-
-результат?
-
-план ВЫПОЛНИЛИ
-…и даже перевыполнили 🤯
-
-— в талии ушло столько, что платье пришлось УШИВАТЬ
-— тело в целом подтянулось
-— визуально - другой человек
-
-———
-
-и вот здесь самый интересный момент:
-
-она не делала ничего сверхъестественного
-
-она:
-
-— ходила на тренировки
-— старалась держать питание
-— не сливалась на второй неделе
-
-ВСЁ
-
-———
-
-это я к чему?
-
-90% людей думают, что результат - это что-то сложное
-какой-то особый план, особая диета, особая программа
-
-а по факту:
-
-Результат = нормальный план + контроль + доведение до конца
-
-———
-
-свадьбу сыграли
-она довольна,
-муж доволен
-я тоже 😄
-
-———
-
-если есть конкретный результат, который ты хочешь - вопрос не в том, возможно или нет
-
-вопрос в том:
-
-доведёшь ли до конца?`;
-
-    const dressMedia = [
-      { url: '/photos/wedding-1.jpg', type: 'image' },
-      { url: '/photos/wedding-video.mp4', type: 'video' },
-      { url: '/photos/wedding-audio-1.ogg', type: 'audio' },
-      { url: '/photos/wedding-audio-2.ogg', type: 'audio' }
-    ];
-
-    // Кейс 2: Платье
-    await pool.query(
-      `INSERT INTO transformations (client_name, photo_before, photo_after, review_text, description, media, user_id, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)`,
-      [
-        'Платье пришлось ушивать',
-        '/photos/wedding-1.jpg',
-        '',
-        '',
-        dressDesc,
-        JSON.stringify(dressMedia),
-        trainerId,
-        Date.now()
-      ]
-    );
+      console.log('💪 Добавлены 2 кейса «До/После»');
+    }
+  } catch (err) {
+    console.error('⚠️ Ошибка в seed (сервер продолжит работу):', err.message);
   }
 }
 
